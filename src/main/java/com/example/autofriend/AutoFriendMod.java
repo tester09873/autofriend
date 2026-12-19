@@ -3,7 +3,7 @@ package com.example.autofriend;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -98,18 +98,18 @@ public class AutoFriendMod implements ClientModInitializer {
     }
 
     private void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(ClientCommandManager.literal("autofriend")
+        dispatcher.register(ClientCommands.literal("autofriend")
             .executes(ctx -> {
                 status(ctx.getSource());
                 return 1;
             })
-            .then(ClientCommandManager.literal("on").executes(ctx -> {
+            .then(ClientCommands.literal("on").executes(ctx -> {
                 config.enabled = true;
                 config.save();
                 ctx.getSource().sendFeedback(Component.literal("[AutoFriend] Enabled"));
                 return 1;
             }))
-            .then(ClientCommandManager.literal("off").executes(ctx -> {
+            .then(ClientCommands.literal("off").executes(ctx -> {
                 config.enabled = false;
                 config.save();
                 queue.clear();
@@ -117,8 +117,8 @@ public class AutoFriendMod implements ClientModInitializer {
                 ctx.getSource().sendFeedback(Component.literal("[AutoFriend] Disabled"));
                 return 1;
             }))
-            .then(ClientCommandManager.literal("delay")
-                .then(ClientCommandManager.argument("seconds", IntegerArgumentType.integer(1, 120))
+            .then(ClientCommands.literal("delay")
+                .then(ClientCommands.argument("seconds", IntegerArgumentType.integer(1, 120))
                     .executes(ctx -> {
                         config.delaySeconds = IntegerArgumentType.getInteger(ctx, "seconds");
                         config.save();
@@ -126,7 +126,7 @@ public class AutoFriendMod implements ClientModInitializer {
                             "[AutoFriend] Delay set to " + config.delaySeconds + "s"));
                         return 1;
                     })))
-            .then(ClientCommandManager.literal("reset").executes(ctx -> {
+            .then(ClientCommands.literal("reset").executes(ctx -> {
                 config.handledFor(serverKey(Minecraft.getInstance())).clear();
                 config.save();
                 ctx.getSource().sendFeedback(Component.literal(
